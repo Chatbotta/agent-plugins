@@ -20,7 +20,7 @@ codex plugin marketplace add Chatbotta/agent-plugins
 codex plugin marketplace upgrade chatbotta-plugins
 ```
 
-版本 0.2.6。附帶 Chatbotta MCP 連接器，用實際工具回應驗證帳號授權與目標專案；以 `get_setup_status` 核對 LINE channel 和部署狀態。依本次工具清單使用可用的 MCP 工具；若含 `deploy_bot` 且本次需要部署並已授權，就用它部署，否則以 Codex 內建 Browser（@browser）的 in-app browser 操作設計器。部署後再次查詢狀態。最後優先提供 Chatbotta「OA 資訊」的好友連結，請測試者加入後傳「測試」啟動真實 LINE 對話；測試者回覆「已傳送」後，到 Chatbotta 聊天室核對訊息與回覆。MCP 預覽對話僅測 Chatbotta 專案，不代表 LINE 訊息已觸發。圖示使用 Chatbotta 專案現有 icon。
+版本 0.3.0。附帶 Chatbotta MCP 連接器，用實際工具回應驗證帳號授權與目標專案；客戶要求時以 `create_project` 建立新專案。以 `get_setup_status` 核對 LINE channel 和部署狀態，以 `get_line_connection` 核對 token 與 Webhook 是否指向本專案，並以 `check_line_webhook` 送出 LINE 測試事件（Webhook 指向其他服務時，須客戶同意才改指向）。token 只由客戶或腳本複製貼上，不經 AI 讀取。依本次工具清單使用可用的 MCP 工具；若含 `deploy_bot` 且本次需要部署並已授權，就用它部署，否則以 Codex 內建 Browser（@browser）的 in-app browser 操作設計器。部署後再次查詢狀態。最後優先提供 Chatbotta「OA 資訊」的好友連結，請測試者加入後傳「測試」啟動真實 LINE 對話；測試者回覆「已傳送」後，到 Chatbotta 聊天室核對訊息與回覆。MCP 預覽對話僅測 Chatbotta 專案，不代表 LINE 訊息已觸發。圖示使用 Chatbotta 專案現有 icon。
 
 ## 安裝連接器
 

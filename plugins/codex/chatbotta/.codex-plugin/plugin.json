@@ -1,8 +1,8 @@
 {
   "interface": {
     "displayName": "Chatbotta",
-    "shortDescription": "LINE 官方帳號串接與訊息測試",
-    "longDescription": "先用 Chatbotta MCP 查詢工作區並確認目標專案，再設定 LINE Messaging API、驗證 token 與 Webhook，並部署 Chatbotta 對話流程。完成後提供加入好友連結，請客戶傳送測試訊息，再到聊天室核對是否收到訊息及機器人回覆。Codex 使用內建 Browser 操作 LINE 官方網站。",
+    "shortDescription": "建立專案、串接 LINE 官方帳號與訊息測試",
+    "longDescription": "先用 Chatbotta MCP 查詢工作區並確認目標專案（需要時建立新專案），再設定 LINE Messaging API、驗證 token 與 Webhook，並部署 Chatbotta 對話流程。完成後提供加入好友連結，請客戶傳送測試訊息，再到聊天室核對是否收到訊息及機器人回覆。Codex 使用內建 Browser 操作 LINE 官方網站。",
     "developerName": "Chatbotta",
     "category": "Productivity",
     "capabilities": [
@@ -13,7 +13,7 @@
     "logo": "./assets/chatbotta-logo.png"
   },
   "name": "chatbotta",
-  "version": "0.2.6",
+  "version": "0.3.0",
   "description": "以 Chatbotta MCP 核對目標專案，連接 LINE 官方帳號並驗證 token、Webhook 與流程部署，最後引導傳送測試訊息。",
   "author": {
     "name": "Chatbotta"
