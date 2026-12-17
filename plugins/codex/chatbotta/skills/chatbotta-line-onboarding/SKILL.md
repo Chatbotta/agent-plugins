@@ -19,7 +19,7 @@ Codex 一律使用 Browser（@browser）的 in-app browser，透過 node_repl �
 2. 對選定的 `chatbotId` 實際呼叫 `get_setup_status`，確認回傳的專案名稱與 ID 相符。成功讀取才證明目前帳號有該專案存取權；保存其 `channels`、`checklist` 及應用程式連結作為後續核對依據。
 3. 若工具不存在或呼叫失敗，先依宿主連接器流程完成 OAuth／排除連線錯誤；只有實際工具回應成功後才標示「MCP 已連線」。可在 MCP 尚未就緒時用 Browser 處理可見的 LINE 設定，但要把 MCP 驗證標為未完成，不能拿 Browser 登入狀態或設定頁代替 MCP 證據。
 4. MCP 工具依目前授權與部署版本而異。只使用本次工具清單實際提供的工具；若含 `deploy_bot` 且已授權發布，僅在需要部署時呼叫。LINE 官方頁面、token 直接複製貼上、Webhook 與自動回應開關（LINE 沒有 API）與沒有可用 MCP 工具的設計器操作使用 Codex 內建 Browser。Webhook 網址由 Chatbotta 儲存 token 時透過 LINE API 自動更新，不在 Manager 手動填寫。有 `get_line_connection`／`check_line_webhook` 時，token 與 Webhook 網址以它們核對，不必開 Manager 的 Messaging API 設定頁（該頁會顯示 Channel secret）。
-5. 部署後再次呼叫 `get_setup_status`，確認目標專案的 LINE channel 顯示 connected，且部署 checklist 已完成。token 驗證證據優先用 `get_line_connection` 的 `tokenWorks: true`（且名稱／Basic ID 符合目標 OA）；工具不可用時才用 Chatbotta「Channel Access Token」狀態列的「已啟用」。這些狀態都不能代替真實 LINE 訊息測試。
+5. 部署後再次呼叫 `get_setup_status`，確認目標專案的 LINE channel 顯示 connected，且部署 checklist 已完成。token 驗證證據優先用 `get_line_connection` 的 `token: "valid"`（且名稱／Basic ID 符合目標 OA）（`rejected`：LINE 拒絕，請使用者重新發行並在 Chatbotta 重新儲存；`unknown`：LINE 暫時沒回應，稍後再查一次，不要求重貼；`unreadable`：Chatbotta 無法讀取已存的 token，請使用者在 Chatbotta 重新儲存）；工具不可用時才用 Chatbotta「Channel Access Token」狀態列的「已啟用」。這些狀態都不能代替真實 LINE 訊息測試。
 6. `preview_bot_reply` 會在 Chatbotta「專案測試」聊天室模擬 AI 對話，可作為 AI 回覆診斷；它不是 LINE Webhook 事件，不列為 LINE 觸發驗證。
 
 ## 瀏覽器步驟：腳本優先，完成一段就往下
@@ -106,7 +106,7 @@ LINE 視窗中的「重新驗證」會檢查已儲存的 token，不會更換憑
 
 ### 5. 交付
 
-分項核對並回報已取得的證據：MCP `list_workspaces`／`get_setup_status` 成功及目標一致（新建時註明 `create_project`）、`get_line_connection` 的 `tokenWorks`（或 Chatbotta 的 Channel Access Token 狀態列顯示「已啟用」）、Webhook URL 指向本專案且開關開啟、`check_line_webhook` 測試事件送達、原生自動回應關閉或依指定保留、現有流程部署成功且 MCP checklist 已更新。這些設定證據不等於真實 LINE 訊息已觸發。
+分項核對並回報已取得的證據：MCP `list_workspaces`／`get_setup_status` 成功及目標一致（新建時註明 `create_project`）、`get_line_connection` 的 `token: "valid"`（或 Chatbotta 的 Channel Access Token 狀態列顯示「已啟用」）、Webhook URL 指向本專案且開關開啟、`check_line_webhook` 測試事件送達、原生自動回應關閉或依指定保留、現有流程部署成功且 MCP checklist 已更新。這些設定證據不等於真實 LINE 訊息已觸發。
 
 公開加入好友連結優先使用 `get_line_connection` 的 `friendUrl`，或 Chatbotta「OA 資訊」的「加入好友／開啟帳號」連結與 QR code；若該細節尚未載入，再用本次核對的 Basic ID 組成 `https://line.me/R/ti/p/{Basic ID}`（保留 @）。開啟一次確認加入好友頁；頁面未顯示名稱時，以本次 OA Basic ID 為來源，不宣稱有讀到名稱，也不巡覽其他後台尋找。Manager 管理網址不是加入好友連結。
 

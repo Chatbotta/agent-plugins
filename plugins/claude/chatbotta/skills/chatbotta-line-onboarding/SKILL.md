@@ -43,7 +43,7 @@ description: 引導使用者把 LINE 官方帳號串接到 Chatbotta 專案：�
 
 MCP 工具不存在或呼叫失敗時，請使用者到 Claude 的 Customize → Connectors 登入 Chatbotta 連接器（網址 `https://api.chatbotta.com/mcp`）。使用者暫不連接時可以繼續，但回報時標示「MCP 驗證未完成」，不以瀏覽器畫面代替。
 
-若 `channels` 顯示 LINE 已連接，呼叫 `get_line_connection`：帳號名稱與 Basic ID 符合目標 OA 且 `tokenWorks: true` 時，跳到第 4 步核對 Webhook。
+若 `channels` 顯示 LINE 已連接，呼叫 `get_line_connection`：帳號名稱與 Basic ID 符合目標 OA 且 `token: "valid"` 時，跳到第 4 步核對 Webhook。
 
 ### 2. 選定 OA 並啟用 Messaging API
 
@@ -63,7 +63,7 @@ MCP 工具不存在或呼叫失敗時，請使用者到 Claude 的 Customize →
 2. 欄位「貼上 Messaging API 的 Channel Access Token」出現後，請使用者：
    > 開啟 [LINE Developers](https://developers.line.biz/console/) → 選擇與此 OA 同名的 Provider → 點選該 Channel → 「Messaging API」分頁 → 最下方「Channel access token (long-lived)」。尚未發行就按「Issue」，再按旁邊的複製按鈕，回到 Chatbotta 貼上欄位並按「儲存並驗證」。
    既有 token 只有使用者同意輪替時才按「Reissue」（舊 token 會失效，使用中的其他服務會中斷）。不要操作 Channel secret 的按鈕。
-3. 使用者回覆已送出後，呼叫 `get_line_connection`：`tokenWorks: true` 且 `name`／`basicId` 符合目標 OA，就是 token 驗證證據（LINE 即時回應，不經畫面判讀）。工具不可用時，改讀 LINE 視窗「Channel Access Token」那一列（`[data-testid="line-token-status"]`）是否顯示「已啟用」；Webhook 列也會顯示「已啟用」，兩者不能互相代替，也不能用帳號卡或列表的綠燈判定。
+3. 使用者回覆已送出後，呼叫 `get_line_connection`：`token: "valid"` 且 `name`／`basicId` 符合目標 OA，就是 token 驗證證據（LINE 即時回應，不經畫面判讀）（`rejected`：LINE 拒絕，請使用者重新發行並在 Chatbotta 重新儲存；`unknown`：LINE 暫時沒回應，稍後再查一次，不要求重貼；`unreadable`：Chatbotta 無法讀取已存的 token，請使用者在 Chatbotta 重新儲存）。工具不可用時，改讀 LINE 視窗「Channel Access Token」那一列（`[data-testid="line-token-status"]`）是否顯示「已啟用」；Webhook 列也會顯示「已啟用」，兩者不能互相代替，也不能用帳號卡或列表的綠燈判定。
 4. 視窗出現錯誤提示時，token 可能已儲存但 Webhook 或圖文選單同步失敗：不要請使用者重貼或重發 token，先做第 4 步核對 Webhook 並回報錯誤。
 
 離開視窗用右上角關閉控制。底部紅字「解除綁定」會中斷此專案的 LINE 回覆，只有使用者明確要求解除時才使用。
@@ -122,7 +122,7 @@ Manager → 目標 OA → 設定 → 回應設定（此頁不含機密，可截�
 最後分項回報，每項註明證據來源，沒有證據的標示「未確認」：
 
 1. MCP 連線與目標專案（`list_workspaces`／`get_setup_status`；新建時註明 `create_project`）
-2. Channel Access Token（`get_line_connection` 的 `tokenWorks`，或 Chatbotta token 狀態列）
+2. Channel Access Token（`get_line_connection` 的 `token`，或 Chatbotta token 狀態列）
 3. Webhook 網址指向本專案（`get_line_connection`／`check_line_webhook`，或 Manager 欄位）
 4. Webhook 開啟、自動回應訊息關閉（Manager 回應設定），以及 LINE 測試事件送達（`check_line_webhook`）
 5. 流程部署（`deploy_bot` 或設計器結果，加上 `get_setup_status`）
