@@ -11,7 +11,7 @@ description: 引導使用者把 LINE 官方帳號串接到 Chatbotta 專案：�
 
 ## 工具與模式
 
-- **Chatbotta MCP**（`list_workspaces`、`get_setup_status`，視授權可能有 `deploy_bot`、`preview_bot_reply`）：專案與狀態的主要證據。只使用本次工具清單實際提供的工具。
+- **Chatbotta MCP**（`list_workspaces`、`get_setup_status`、`get_line_connection`，視授權可能有 `create_project`、`check_line_webhook`、`deploy_bot`、`preview_bot_reply`）：專案、token 與 Webhook 狀態的主要證據。只使用本次工具清單實際提供的工具；較舊的伺服器沒有 LINE 檢查工具時，改用下文標示的瀏覽器替代步驟。
 - **瀏覽器模式**：本次有可操作使用者 Chrome 的瀏覽器工具（Claude in Chrome）時，沿用使用者目前的登入狀態操作 Chatbotta 與 LINE Official Account Manager。
 - **手動模式**：沒有瀏覽器工具時，一次給一個階段的具體步驟（網址、選單路徑、按鈕名稱），請使用者完成後回覆，再以 MCP 或使用者描述核對。不假裝已點擊或已看到畫面。
 
@@ -34,11 +34,16 @@ description: 引導使用者把 LINE 官方帳號串接到 Chatbotta 專案：�
 
 ### 1. 核對 Chatbotta 專案
 
-呼叫 `list_workspaces`，依使用者提供的名稱或 ID 找目標專案；重名或未指定時列出候選請使用者選擇，不自行選第一筆。再以該 `chatbotId` 呼叫 `get_setup_status`，確認名稱與 ID 相符，記下 `channels`、`checklist` 與回傳的設定連結。
+呼叫 `list_workspaces`，依使用者提供的名稱或 ID 找目標專案；重名或未指定時列出候選請使用者選擇，不自行選第一筆。
+
+- **沒有專案，或使用者要求新專案**：確認專案名稱（通常是店名或品牌名稱）後呼叫 `create_project`。新專案是 14 天試用，附中性歡迎步驟，不會自動連接或發布任何東西。使用者沒有要求就不新建；已有同名專案時先問要沿用還是新建。
+- 工具清單沒有 `create_project` 時，請使用者在 Chatbotta 按「新增專案」建立後再繼續。
+
+再以該 `chatbotId` 呼叫 `get_setup_status`，確認名稱與 ID 相符，記下 `channels`、`checklist` 與回傳的設定連結。
 
 MCP 工具不存在或呼叫失敗時，請使用者到 Claude 的 Customize → Connectors 登入 Chatbotta 連接器（網址 `https://api.chatbotta.com/mcp`）。使用者暫不連接時可以繼續，但回報時標示「MCP 驗證未完成」，不以瀏覽器畫面代替。
 
-若 `channels` 顯示 LINE 已連接且 token 有效，跳到第 4 步核對 Webhook。
+若 `channels` 顯示 LINE 已連接，呼叫 `get_line_connection`：帳號名稱與 Basic ID 符合目標 OA 且 `tokenWorks: true` 時，跳到第 4 步核對 Webhook。
 
 ### 2. 選定 OA 並啟用 Messaging API
 
@@ -58,7 +63,7 @@ MCP 工具不存在或呼叫失敗時，請使用者到 Claude 的 Customize →
 2. 欄位「貼上 Messaging API 的 Channel Access Token」出現後，請使用者：
    > 開啟 [LINE Developers](https://developers.line.biz/console/) → 選擇與此 OA 同名的 Provider → 點選該 Channel → 「Messaging API」分頁 → 最下方「Channel access token (long-lived)」。尚未發行就按「Issue」，再按旁邊的複製按鈕，回到 Chatbotta 貼上欄位並按「儲存並驗證」。
    既有 token 只有使用者同意輪替時才按「Reissue」（舊 token 會失效，使用中的其他服務會中斷）。不要操作 Channel secret 的按鈕。
-3. 使用者回覆已送出後，重新讀取 LINE 視窗：以「Channel Access Token」那一列（`[data-testid="line-token-status"]`）顯示「已啟用」作為 token 驗證證據。Webhook 列也會顯示「已啟用」，兩者不能互相代替，也不能用帳號卡或列表的綠燈判定。
+3. 使用者回覆已送出後，呼叫 `get_line_connection`：`tokenWorks: true` 且 `name`／`basicId` 符合目標 OA，就是 token 驗證證據（LINE 即時回應，不經畫面判讀）。工具不可用時，改讀 LINE 視窗「Channel Access Token」那一列（`[data-testid="line-token-status"]`）是否顯示「已啟用」；Webhook 列也會顯示「已啟用」，兩者不能互相代替，也不能用帳號卡或列表的綠燈判定。
 4. 視窗出現錯誤提示時，token 可能已儲存但 Webhook 或圖文選單同步失敗：不要請使用者重貼或重發 token，先做第 4 步核對 Webhook 並回報錯誤。
 
 離開視窗用右上角關閉控制。底部紅字「解除綁定」會中斷此專案的 LINE 回覆，只有使用者明確要求解除時才使用。
@@ -67,12 +72,12 @@ MCP 工具不存在或呼叫失敗時，請使用者到 Claude 的 Customize →
 
 Chatbotta 儲存 token 時會透過 LINE API 自動設定 Webhook 網址，不在 Manager 手動填寫。預期網址為 `https://api.chatbotta.com/webhook/line/{chatbotId}`（測試環境換成使用者指定的 API 網域）。
 
-在 Manager → 目標 OA → 設定 → Messaging API，以元素搜尋讀取「Webhook網址」欄位的值並比對：
+呼叫 `get_line_connection`，看該帳號的 `webhook.pointsToThisProject`（工具不回傳網址本身）：
 
-- **相符**：繼續第 5 步。
-- **空白或不符**：停止後續設定與部署。回報「未設定」或「指向其他服務」，不在對話中複述不符的完整網址（可能含其他服務的憑證）。請使用者確認專案、環境，以及該 OA 是否正由其他客服平台使用；需要改用 Chatbotta 時，回到第 3 步由使用者重新儲存 token。
+- **`true`**：繼續第 5 步。
+- **`false` 或 `status: "missing"`**：呼叫 `check_line_webhook`。它只會把空白的 Webhook 指向本專案；回傳 `points_elsewhere` 代表該 OA 正由其他服務接收訊息，先告訴使用者改指向 Chatbotta 會讓那個服務收不到訊息，取得明確同意後才以 `repoint: true` 再呼叫一次。回傳 `set_failed` 就停止並回報。
 
-無法只讀取該欄位時，請使用者自行確認網址結尾是否為 `/webhook/line/{chatbotId}`。
+**工具不可用時的替代做法**：在 Manager → 目標 OA → 設定 → Messaging API，以元素搜尋只讀取「Webhook網址」欄位並比對；空白或不符就停止後續設定與部署，不在對話中複述不符的完整網址（可能含其他服務的憑證）。無法只讀取該欄位時，請使用者自行確認網址結尾是否為 `/webhook/line/{chatbotId}`。
 
 Chatbotta LINE 視窗的「Webhook」列只反映 LINE 的 Webhook 開關，不代表網址指向本專案，不能用來代替這一步。
 
@@ -83,7 +88,9 @@ Manager → 目標 OA → 設定 → 回應設定（此頁不含機密，可截�
 - 「Webhook」：開啟
 - 「自動回應訊息」：關閉（使用者要求保留則保留）
 
-變更前列出將切換的項目並取得同意。變更後重新載入一次，確認狀態已保存；Chatbotta LINE 視窗的「Webhook」列此時也應顯示「已啟用」（「未啟用」「未設定」代表開關未生效）。不修改歡迎訊息與聊天（人工回覆）設定。
+變更前列出將切換的項目並取得同意。變更後重新載入一次，確認狀態已保存。這兩個開關 LINE 沒有 API，只能在 Manager 操作。不修改歡迎訊息與聊天（人工回覆）設定。
+
+開關確認後呼叫 `check_line_webhook`：`useWebhookSwitch: "on"` 且 `test.delivered: true` 代表 LINE 的測試事件已送到本專案。`delivered: false` 時依 `problem` 回報（例如 `project_inactive` 是專案方案到期、`signature_mismatch` 是 Channel secret 設定不符），不重發 token。工具不可用時，以 Chatbotta LINE 視窗的「Webhook」列顯示「已啟用」作為開關證據。
 
 ### 6. 部署流程
 
@@ -96,7 +103,7 @@ Manager → 目標 OA → 設定 → 回應設定（此頁不含機密，可截�
 
 ### 7. 真實 LINE 訊息測試
 
-提供 Chatbotta LINE 視窗「OA 資訊」中的「加入好友／開啟帳號」連結或 QR Code；尚未載入時才用 `https://line.me/R/ti/p/{Basic ID}`（保留 @）。Manager 的管理網址不是好友連結。告訴使用者：
+提供 `get_line_connection` 回傳的 `friendUrl`，或 Chatbotta LINE 視窗「OA 資訊」中的「加入好友／開啟帳號」連結或 QR Code；都沒有時才用 `https://line.me/R/ti/p/{Basic ID}`（保留 @）。Manager 的管理網址不是好友連結。告訴使用者：
 
 > 請點 [加入好友連結] 加入「帳號名稱」，加入後傳送「測試」。傳完回覆我「已傳送」，我會確認聊天室有沒有收到訊息和機器人回覆。
 
@@ -114,10 +121,10 @@ Manager → 目標 OA → 設定 → 回應設定（此頁不含機密，可截�
 
 最後分項回報，每項註明證據來源，沒有證據的標示「未確認」：
 
-1. MCP 連線與目標專案（`list_workspaces`／`get_setup_status`）
-2. Channel Access Token（Chatbotta token 狀態列）
-3. Webhook 網址指向本專案（Manager 欄位）
-4. Webhook 開啟、自動回應訊息關閉（Manager 回應設定）
+1. MCP 連線與目標專案（`list_workspaces`／`get_setup_status`；新建時註明 `create_project`）
+2. Channel Access Token（`get_line_connection` 的 `tokenWorks`，或 Chatbotta token 狀態列）
+3. Webhook 網址指向本專案（`get_line_connection`／`check_line_webhook`，或 Manager 欄位）
+4. Webhook 開啟、自動回應訊息關閉（Manager 回應設定），以及 LINE 測試事件送達（`check_line_webhook`）
 5. 流程部署（`deploy_bot` 或設計器結果，加上 `get_setup_status`）
 6. LINE 收訊與機器人回覆（Chatbotta 聊天室）
 

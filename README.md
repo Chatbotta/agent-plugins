@@ -4,8 +4,8 @@
 
 | 宿主 | 外掛 | 功能 |
 |---|---|---|
-| Claude（網頁版、桌面版、Cowork） | [`plugins/claude/chatbotta`](plugins/claude/chatbotta) | 查詢專案狀態；引導串接 LINE 官方帳號（有 Claude in Chrome 時可代為操作網頁） |
-| Codex | [`plugins/codex/chatbotta`](plugins/codex/chatbotta) | 以內建 Browser 引導 LINE 官方帳號串接、驗證並測試收發 |
+| Claude（網頁版、桌面版、Cowork） | [`plugins/claude/chatbotta`](plugins/claude/chatbotta) | 建立與查詢專案；引導串接 LINE 官方帳號（有 Claude in Chrome 時可代為操作網頁），以 MCP 核對 token、Webhook 並送出測試事件 |
+| Codex | [`plugins/codex/chatbotta`](plugins/codex/chatbotta) | 建立專案；以內建 Browser 引導 LINE 官方帳號串接，以 MCP 核對 token、Webhook 並測試收發 |
 
 ## 安裝：Claude
 
